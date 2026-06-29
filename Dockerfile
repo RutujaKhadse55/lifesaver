@@ -2,7 +2,6 @@
 FROM node:20-alpine AS frontend-build
 WORKDIR /frontend
 
-# Adjust this path to wherever your React app lives relative to the repo root
 COPY frontend/package*.json ./
 RUN npm install
 
@@ -14,10 +13,10 @@ RUN npm run build
 FROM maven:3.9-eclipse-temurin-21 AS backend-build
 WORKDIR /app
 
-COPY backend/pom.xml .
+COPY pom.xml .
 RUN mvn dependency:go-offline -B
 
-COPY backend/src ./src
+COPY src ./src
 
 # Copy the Vite build output into Spring Boot's static resources BEFORE packaging
 COPY --from=frontend-build /frontend/dist ./src/main/resources/static
