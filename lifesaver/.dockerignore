@@ -1,0 +1,11 @@
+target/
+.env
+.env.*
+.git
+.gitignore
+*.iml
+.idea/
+.mvn/
+HELP.md
+README.md
+*.log
