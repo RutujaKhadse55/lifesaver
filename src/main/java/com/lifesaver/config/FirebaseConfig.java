@@ -6,29 +6,36 @@ import com.google.firebase.FirebaseOptions;
 import com.google.firebase.auth.FirebaseAuth;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.io.Resource;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 @Configuration
 public class FirebaseConfig {
 
-    @Value("${firebase.config.path}")
-    private Resource firebaseConfigResource;
-
     @PostConstruct
     public void initializeFirebase() throws IOException {
         if (FirebaseApp.getApps().isEmpty()) {
-            try (InputStream serviceAccount = firebaseConfigResource.getInputStream()) {
+            String credentialsJson = System.getenv("FIREBASE_CREDENTIALS_JSON");
+
+            if (credentialsJson == null || credentialsJson.isBlank()) {
+                log.error("FIREBASE_CREDENTIALS_JSON environment variable is not set.");
+                throw new IllegalStateException("FIREBASE_CREDENTIALS_JSON environment variable is not set.");
+            }
+
+            try (InputStream serviceAccount
+                    = new ByteArrayInputStream(credentialsJson.getBytes(StandardCharsets.UTF_8))) {
+
                 FirebaseOptions options = FirebaseOptions.builder()
                         .setCredentials(GoogleCredentials.fromStream(serviceAccount))
                         .setDatabaseUrl("https://lifesaver-b9134-default-rtdb.firebaseio.com")
                         .build();
+
                 FirebaseApp.initializeApp(options);
                 log.info("Firebase initialized successfully.");
             } catch (IOException e) {
